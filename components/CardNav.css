@@ -153,6 +153,15 @@
   gap: 6px;
 }
 
+.nav-card-link[data-active="true"] {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.nav-card-link-active .nav-card-link-icon {
+  transform: rotate(45deg);
+}
+
 .nav-card-link:hover {
   opacity: 0.75;
 }

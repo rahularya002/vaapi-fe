@@ -1,10 +1,12 @@
-'use client'
+"use client"
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 // use your own icon import if react-icons is not available
 import { GoArrowUpRight } from 'react-icons/go';
 import './CardNav.css';
 import AccountMenu from '@/components/AccountMenu';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 type CardNavLink = {
   label: string;
@@ -46,6 +48,7 @@ const CardNav: React.FC<CardNavProps> = ({
 }) => {
   const [isHamburgerOpen, setIsHamburgerOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const pathname = usePathname();
   const navRef = useRef<HTMLDivElement | null>(null);
   const cardsRef = useRef<HTMLDivElement[]>([]);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -207,12 +210,25 @@ const CardNav: React.FC<CardNavProps> = ({
             >
               <div className="nav-card-label">{item.label}</div>
               <div className="nav-card-links">
-                {item.links?.map((lnk, i) => (
-                  <a key={`${lnk.label}-${i}`} className="nav-card-link" href={lnk.href} aria-label={lnk.ariaLabel}>
-                    <GoArrowUpRight className="nav-card-link-icon" aria-hidden="true" />
-                    {lnk.label}
-                  </a>
-                ))}
+                {item.links?.map((lnk, i) => {
+                  const isActive =
+                    !!lnk.href &&
+                    lnk.href.startsWith('/') &&
+                    pathname === lnk.href;
+
+                  return (
+                    <a
+                      key={`${lnk.label}-${i}`}
+                      className={cn('nav-card-link', isActive && 'nav-card-link-active')}
+                      href={lnk.href}
+                      aria-label={lnk.ariaLabel}
+                      data-active={isActive ? 'true' : undefined}
+                    >
+                      <GoArrowUpRight className="nav-card-link-icon" aria-hidden="true" />
+                      {lnk.label}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           ))}

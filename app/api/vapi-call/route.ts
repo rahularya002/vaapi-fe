@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatPhoneNumber, validatePhoneNumber } from "@/lib/phone-utils";
 import { supabase } from "@/lib/supabase";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth.config";
 
 const VAPI_API_URL = "https://api.vapi.ai/call";
 const VAPI_PRIVATE_KEY = process.env.VAPI_PRIVATE_KEY;
@@ -39,9 +41,35 @@ export async function POST(request: NextRequest) {
 
     const formattedPhone = phoneValidation.formatted;
 
+    // Check if user has configured their own Twilio/VAPI phone number
+    let phoneNumberId = process.env.VAPI_PHONE_NUMBER_ID; // Default to hardcoded
+    const session = await getServerSession(authOptions);
+    
+    if (session?.user?.email && supabase) {
+      try {
+        const { data } = await supabase
+          .from('user_settings')
+          .select('settings')
+          .eq('email', session.user.email)
+          .single();
+
+        // Check if user has configured their own VAPI phone number ID
+        if (data?.settings?.vapi_phone_number_id) {
+          phoneNumberId = data.settings.vapi_phone_number_id;
+        } else if (data?.settings?.twilio?.phoneNumber) {
+          // If user has Twilio configured but no VAPI phone number ID,
+          // we should use the hardcoded one but log a warning
+          console.warn(`User ${session.user.email} has Twilio configured but no VAPI phone number ID. Using default phone number.`);
+        }
+      } catch (error) {
+        // If settings fetch fails, use default phone number
+        console.error("Error fetching user settings for phone number:", error);
+      }
+    }
+
     // Prepare the call request - use VAPI assistant directly
     const callRequest = {
-      phoneNumberId: process.env.VAPI_PHONE_NUMBER_ID,
+      phoneNumberId: phoneNumberId,
       customer: {
         number: formattedPhone,
         name: candidateName || "Candidate"

@@ -11,13 +11,14 @@ import { CampaignsSection } from "@/components/CampaignsSection";
 import { AssistantsSection } from "@/components/AssistantsSection";
 import { CallHistorySection } from "@/components/CallHistorySection";
 import { SettingsSection } from "@/components/SettingsSection";
+import { CreditsSection } from "@/components/CreditsSection";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Phone } from "lucide-react";
 
-type SectionKey = "dashboard" | "leads" | "campaigns" | "assistants" | "history" | "settings";
+type SectionKey = "dashboard" | "leads" | "campaigns" | "assistants" | "history" | "credits" | "settings";
 
 const sectionNames: Record<SectionKey, string> = {
   dashboard: "Dashboard",
@@ -25,6 +26,7 @@ const sectionNames: Record<SectionKey, string> = {
   campaigns: "Campaigns",
   assistants: "Assistants",
   history: "Call History",
+  credits: "Credits",
   settings: "Settings",
 };
 
@@ -453,6 +455,8 @@ export default function Dashboard() {
             onSyncFromVapi={syncCallsFromVapi}
           />
         );
+      case "credits":
+        return <CreditsSection />;
       case "settings":
         return <SettingsSection onSaveSettings={handleSaveSettings} />;
       default:

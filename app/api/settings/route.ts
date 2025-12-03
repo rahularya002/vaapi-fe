@@ -28,12 +28,27 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Try to get settings from Supabase (if you have a settings table)
-    // For now, return empty settings since we don't have a settings table yet
-    // You can create a settings table later if needed
+    // Try to get settings from Supabase user_settings table
+    const { data, error } = await supabase
+      .from('user_settings')
+      .select('settings')
+      .eq('email', userEmail)
+      .single();
+
+    if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+      console.error("Error fetching settings from Supabase:", error);
+      // Fall back to fallback storage
+      const userSettings = fallbackSettings[userEmail] || {};
+      return NextResponse.json({
+        success: true,
+        settings: userSettings,
+      });
+    }
+
+    const settings = data?.settings || fallbackSettings[userEmail] || {};
     return NextResponse.json({
       success: true,
-      settings: {},
+      settings,
     });
   } catch (error) {
     console.error("Error fetching settings:", error);
@@ -71,8 +86,26 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Save to Supabase (if you have a settings table)
-    // For now, just return success
+    // Save to Supabase user_settings table (upsert)
+    const { error } = await supabase
+      .from('user_settings')
+      .upsert({
+        email: userEmail,
+        settings: body,
+        updated_at: new Date().toISOString(),
+      }, {
+        onConflict: 'email'
+      });
+
+    if (error) {
+      console.error("Error saving settings to Supabase:", error);
+      // Fall back to fallback storage
+      fallbackSettings[userEmail] = {
+        ...fallbackSettings[userEmail],
+        ...body,
+      };
+    }
+
     return NextResponse.json({
       success: true,
       message: "Settings saved successfully",

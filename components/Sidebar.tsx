@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Users, Megaphone, History, Settings, Bot } from "lucide-react";
+import { LayoutDashboard, Users, Megaphone, History, Settings, Bot, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -14,6 +14,7 @@ const navigation = [
   { id: "campaigns", label: "Campaigns", icon: Megaphone },
   { id: "assistants", label: "Assistants", icon: Bot },
   { id: "history", label: "Call History", icon: History },
+  { id: "credits", label: "Credits", icon: Wallet },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 

@@ -3,31 +3,31 @@ import CardNav from '../CardNav';
 export const Navbar = () => {
   const items = [
     {
-      label: "About",
+      label: "Product",
       bgColor: "#0D0716",
       textColor: "#fff",
       links: [
-        { label: "Company", ariaLabel: "About Company" },
-        { label: "Careers", ariaLabel: "About Careers" }
+        { label: "Learn More", ariaLabel: "Learn more about Voixly", href: "/learn-more" },
+        { label: "Pricing", ariaLabel: "View pricing", href: "/pricing" },
+        { label: "Get Started", ariaLabel: "Get started with Voixly", href: "/get-started" }
       ]
     },
     {
-      label: "Projects", 
+      label: "Platform", 
       bgColor: "#170D27",
       textColor: "#fff",
       links: [
-        { label: "Featured", ariaLabel: "Featured Projects" },
-        { label: "Case Studies", ariaLabel: "Project Case Studies" }
+        { label: "Assistants", ariaLabel: "Explore assistants", href: "/dashboard#assistants" },
+        { label: "Campaigns", ariaLabel: "View campaigns", href: "/dashboard#campaigns" }
       ]
     },
     {
-      label: "Contact",
+      label: "Account",
       bgColor: "#271E37", 
       textColor: "#fff",
       links: [
-        { label: "Email", ariaLabel: "Email us" },
-        { label: "Login", ariaLabel: "Login" },
-        { label: "Sign up", ariaLabel: "Sign up" }
+        { label: "Login", ariaLabel: "Login", href: "/login" },
+        { label: "Sign up", ariaLabel: "Sign up", href: "/signup" }
       ]
     }
   ];
@@ -39,8 +39,7 @@ export const Navbar = () => {
         ...section,
         links: section.links.map(link => ({
           ...link,
-          href:
-            link.label === "Login" ? "/login" : link.label === "Sign up" ? "/signup" : "#"
+          href: link.href || "#"
         }))
       }))}
       baseColor="var(--background)"

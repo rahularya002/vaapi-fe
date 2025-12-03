@@ -74,11 +74,14 @@ Route (app)                         Size  First Load JS
    - `VAPI_PRIVATE_KEY`
    - `VAPI_PHONE_NUMBER_ID`
    - `VAPI_ASSISTANT_ID`
+   - `STRIPE_SECRET_KEY`
+   - `STRIPE_WEBHOOK_SECRET`
    - `TWILIO_ACCOUNT_SID`
    - `TWILIO_AUTH_TOKEN`
    - `TWILIO_PHONE_NUMBER`
    - `NEXTAUTH_SECRET`
    - `NEXTAUTH_URL`
+   - `NEXT_PUBLIC_SITE_URL` (used for Stripe success/cancel redirects)
 
 2. **GitHub Integration**
    ```bash
@@ -117,6 +120,7 @@ Route (app)                         Size  First Load JS
 - All animations use GPU acceleration (`force3D: true`)
 - Dynamic imports reduce initial bundle size
 - Security headers configured in `vercel.json`
+- Stripe Checkout powers the pricing flow (`/pricing`) with success + cancel pages and webhook crediting
 
 ## 🔍 Testing Checklist
 

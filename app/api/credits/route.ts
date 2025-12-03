@@ -38,6 +38,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (action === 'add') {
+      const credits = await creditsApi.add(email, amount);
+      return NextResponse.json({ success: true, credits: credits.credits });
+    }
+
     return NextResponse.json({ error: 'invalid action' }, { status: 400 });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || 'failed' }, { status: 500 });

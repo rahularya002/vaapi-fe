@@ -535,6 +535,45 @@ export const creditsApi = {
       return { email, credits: next, updated_at: new Date().toISOString() };
     }
   },
+
+  async add(email: string, amount: number): Promise<UserCredits> {
+    if (!email) throw new Error("Email required for credits");
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error("Amount must be greater than 0");
+    }
+
+    if (!supabase) {
+      const current = fallbackCredits[email] ?? this.DEFAULT_CREDITS;
+      const next = current + amount;
+      fallbackCredits[email] = next;
+      return { email, credits: next, updated_at: new Date().toISOString() };
+    }
+
+    try {
+      const current = await this.getOrInit(email);
+      const { data, error } = await supabase
+        .from('user_credits')
+        .update({ credits: current.credits + amount, updated_at: new Date().toISOString() })
+        .eq('email', email)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Failed to add credits in DB, using fallback:", error);
+        const next = (fallbackCredits[email] ?? current.credits) + amount;
+        fallbackCredits[email] = next;
+        return { email, credits: next, updated_at: new Date().toISOString() };
+      }
+
+      return data as UserCredits;
+    } catch (err) {
+      console.error("Unexpected error in add, using fallback:", err);
+      const current = fallbackCredits[email] ?? this.DEFAULT_CREDITS;
+      const next = current + amount;
+      fallbackCredits[email] = next;
+      return { email, credits: next, updated_at: new Date().toISOString() };
+    }
+  },
 };
 
 // Export/Import operations
