@@ -139,4 +139,3 @@ export default async function PaymentSuccess(props: {
     </main>
   );
 }
-
